@@ -1,0 +1,33 @@
+# Local notes and tools
+.claude/
+.codex/
+.agents/
+.aws/
+CLAUDE.md
+AGENTS.md
+.env
+.env.*
+*.pem
+*.key
+
+# Materiale del corso e bozze di consegna
+*.zip
+*.pdf
+*.docx
+
+# Keil µVision
+Objects/
+Listings/
+*.uvguix.*
+*.uvgui.*
+*.bak
+*.log
+*.axf
+*.o
+*.hex
+*.map
+
+# Linux
+/simulator/claude-run
+core
+core.*
