@@ -10,6 +10,7 @@
 #define FLOOR  176
 
 static void box(int x, int y, int w, int h, uint16_t color) {
+    int i;
     int end = x + w;
     if (x < 0)
         x = 0;
@@ -17,7 +18,7 @@ static void box(int x, int y, int w, int h, uint16_t color) {
         end = WIDTH;
     if (x >= end)
         return;
-    for (int i = 0; i < h; i++)
+    for (i = 0; i < h; i++)
         LCD_DrawLine(x, y + i, end - 1, y + i, color);
 }
 
@@ -47,10 +48,11 @@ static void number(int center, int y, unsigned value, int seconds) {
 static void title(void) {
     const char *name = "CLAUDE RUN";
     uint8_t glyph[16];
-    for (int i = 0; name[i]; i++) {
+    int i, x, y;
+    for (i = 0; name[i]; i++) {
         GetASCIICode(glyph, name[i]);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 8; x++)
+        for (y = 0; y < 16; y++)
+            for (x = 0; x < 8; x++)
                 if (glyph[y] & (128 >> x))
                     box(80 + 16 * i + 2 * x, 60 + 2 * y, 2, 2, i < 6 ? INK : ORANGE);
     }
@@ -63,10 +65,11 @@ static void mascot(const Game *g, int erase) {
     int blink = g->state != READY && !g->jumps && g->time % 250 < 12;
     uint16_t body = erase ? PAPER : ORANGE;
     uint16_t eye = erase ? PAPER : INK;
+    int i;
 
     box(x + 4, y, 32, 22, body);
     box(x, y + 11, 40, 5, body);
-    for (int i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         int lift = g->jumps || (g->distance && step == i);
         int foot = x + 4 + 24 * i;
         box(foot, y + 22, 3, 6 - 3 * lift, body);
@@ -90,9 +93,10 @@ static void logo(const Obstacle *o, uint16_t color) {
         ".....##...#...###.....", ".....##...#....##.....", ".....#...##.....#.....",
         ".........##..........."
     };
-    for (int y = 0; y < o->height / 2; y++) {
+    int x, y;
+    for (y = 0; y < o->height / 2; y++) {
         const char *row = o->type == LOW_LOGO ? small[y] : large[y];
-        for (int x = 0; row[x]; x++)
+        for (x = 0; row[x]; x++)
             if (row[x] == '#')
                 box(o->x + 2 * x, FLOOR - o->height + 2 * y, 2, 2, color);
     }
@@ -101,7 +105,8 @@ static void logo(const Obstacle *o, uint16_t color) {
 static void warning(const Obstacle *o, int erase) {
     int x = o->x + o->width / 2, y = FLOOR - o->height;
     uint16_t edge = erase ? PAPER : INK;
-    for (int i = 0; i < WARNING_H / 2; i++) {
+    int i;
+    for (i = 0; i < WARNING_H / 2; i++) {
         int w = i + 2;
         box(x - w, y + 2 * i, 2 * w, 2, edge);
         if (!erase && i >= 2 && i < WARNING_H / 2 - 1)
@@ -115,18 +120,19 @@ static void scenery(const Game *g, int erase) {
     uint16_t sky = erase ? PAPER : CLOUD;
     uint16_t ground = erase ? PAPER : INK;
     int offset = g->distance % WIDTH;
-    for (int x = 92 - offset; x < WIDTH; x += 160) {
+    int x, i;
+    for (x = 92 - offset; x < WIDTH; x += 160) {
         int y = (x + offset) % WIDTH == 92 ? 127 : 114;
         box(x, y, 38, 2, sky);
         box(x + 4, y - 4, 30, 4, sky);
         box(x + 10, y - 8, 14, 4, sky);
     }
-    for (int x = -(int)(g->distance % 64); x < WIDTH; x += 64) {
+    for (x = -(int)(g->distance % 64); x < WIDTH; x += 64) {
         box(x, FLOOR + 6, 8, 2, ground);
         box(x + 19, FLOOR + 9, 3, 2, ground);
         box(x + 46, FLOOR + 5, 5, 2, ground);
     }
-    for (int i = 0; i < N_OBST; i++) {
+    for (i = 0; i < N_OBST; i++) {
         const Obstacle *o = &g->obstacle[i];
         if (!o->height)
             continue;
@@ -149,12 +155,13 @@ static void stats(void) {
 }
 
 static void controls(void) {
+    int x;
     label(20, 3, "SCORE");
     label(104, 3, "MULT");
     label(184, 3, "TIME");
     label(264, 3, "BEST");
     box(8, 38, 304, 1, INK);
-    for (int x = 0; x < WIDTH; x += 32)
+    for (x = 0; x < WIDTH; x += 32)
         box(x, FLOOR, 30, 2, INK);
     frame(8, 196, 148, 38);
     frame(164, 196, 148, 38);

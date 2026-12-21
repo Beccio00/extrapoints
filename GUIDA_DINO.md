@@ -369,11 +369,11 @@ Apri [display.c](Dino/Source/display.c) accanto all'immagine di READY. Il disegn
 
 [box](Dino/Source/display.c#L12) disegna un rettangolo con una chiamata a `LCD_DrawLine` per ogni riga. Taglia i bordi orizzontali prima di passare le coordinate al driver. Se un logo largo 44 ha x = −4, sul display rimangono i 40 pixel da 0 a 39. La larghezza restante coincide con quella usata dalla logica. `frame` combina quattro rettangoli sottili per il bordo dei pulsanti.
 
-[label](Dino/Source/display.c#L31) passa il testo a `GUI_Text`. `number` converte un intero in cifre, eventualmente aggiunge «s» e centra il testo sottraendo metà della larghezza. Un carattere misura 8 × 16 pixel. [AsciiLib.c](Dino/Source/GLCD/AsciiLib.c) e [AsciiLib.h](Dino/Source/GLCD/AsciiLib.h) forniscono i caratteri del template. [title](Dino/Source/display.c#L47) legge i singoli bit dei caratteri di CLAUDE RUN e disegna blocchi da 2 × 2, ottenendo lettere grandi il doppio. [HzLib.c](Dino/Source/GLCD/HzLib.c) e [HzLib.h](Dino/Source/GLCD/HzLib.h) sono il supporto ai caratteri GBK del template. Il gioco usa solo ASCII.
+[label](Dino/Source/display.c#L32) passa il testo a `GUI_Text`. `number` converte un intero in cifre, eventualmente aggiunge «s» e centra il testo sottraendo metà della larghezza. Un carattere misura 8 × 16 pixel. [AsciiLib.c](Dino/Source/GLCD/AsciiLib.c) e [AsciiLib.h](Dino/Source/GLCD/AsciiLib.h) forniscono i caratteri del template. [title](Dino/Source/display.c#L48) legge i singoli bit dei caratteri di CLAUDE RUN e disegna blocchi da 2 × 2, ottenendo lettere grandi il doppio. [HzLib.c](Dino/Source/GLCD/HzLib.c) e [HzLib.h](Dino/Source/GLCD/HzLib.h) sono il supporto ai caratteri GBK del template. Il gioco usa solo ASCII.
 
 ### Zampe, sguardo e battito delle palpebre
 
-[mascot](Dino/Source/display.c#L60) parte da `RUNNER_X = 32`. Disegna un rettangolo per la testa e il corpo, una fascia larga 40 pixel per le braccia e due coppie di zampe. L'autore ha fornito l'immagine di riferimento. La sagoma è stata ricostruita con primitive C per poter spostare gli occhi e le zampe separatamente.
+[mascot](Dino/Source/display.c#L62) parte da `RUNNER_X = 32`. Disegna un rettangolo per la testa e il corpo, una fascia larga 40 pixel per le braccia e due coppie di zampe. L'autore ha fornito l'immagine di riferimento. La sagoma è stata ricostruita con primitive C per poter spostare gli occhi e le zampe separatamente.
 
 ```c
 int x = RUNNER_X, y = FLOOR - RUNNER_H - g->y;
@@ -388,26 +388,29 @@ int blink = g->state != READY && !g->jumps && g->time % 250 < 12;
 
 ### Come si disegnano i tre ostacoli
 
-[logo](Dino/Source/display.c#L78) usa due piccole sagome testuali basate sull'immagine del logo fornita dall’autore. Ogni `#` accende un quadrato arancione di 2 × 2 pixel. Il punto lascia visibile il fondo. Il logo basso ha 16 colonne e 8 righe, quello alto 22 colonne e 22 righe. Ecco il ciclo che legge una riga alla volta.
+[logo](Dino/Source/display.c#L81) usa due piccole sagome testuali basate sull'immagine del logo fornita dall’autore. Ogni `#` accende un quadrato arancione di 2 × 2 pixel. Il punto lascia visibile il fondo. Il logo basso ha 16 colonne e 8 righe, quello alto 22 colonne e 22 righe. Ecco il ciclo che legge una riga alla volta.
 
 ```c
-for (int y = 0; y < o->height / 2; y++) {
+int x, y;
+for (y = 0; y < o->height / 2; y++) {
     const char *row = o->type == LOW_LOGO ? small[y] : large[y];
-    for (int x = 0; row[x]; x++)
+    for (x = 0; row[x]; x++)
         if (row[x] == '#')
             box(o->x + 2 * x, FLOOR - o->height + 2 * y, 2, 2, color);
 }
 ```
 
+Il progetto Keil compila in C90. Dichiara gli indici prima dei cicli, come in questo esempio. La forma `for (int x = …)` è stata introdotta in C99. In `scenery` una sola dichiarazione di `x` serve sia al ciclo delle nuvole sia a quello dei sassolini.
+
 Per il logo basso la prima riga è a 176 − 16 = 160. L'ultima inizia a 174 e termina a 175, subito sopra il terreno. Per quello alto la prima riga è a 132. Se cambi una sagoma, aggiorna anche le dimensioni in `spawn` e le prove, perché il ciclo usa `height` per determinare quante righe leggere.
 
-[warning](Dino/Source/display.c#L101) costruisce il triangolo a partire dalla punta. Le 15 fasce sono alte due pixel e vanno da 4 a 32 pixel di larghezza. Un secondo rettangolo giallo più stretto lascia un bordo scuro. Due rettangoli scuri formano il punto esclamativo. Con `height = 48` la punta è alla riga 128, il fondo arriva alla 157 e restano 18 righe libere prima del terreno. La quota arriva da `game.c`, così il movimento disegnato e quello usato per le collisioni sono sincronizzati.
+[warning](Dino/Source/display.c#L105) costruisce il triangolo a partire dalla punta. Le 15 fasce sono alte due pixel e vanno da 4 a 32 pixel di larghezza. Un secondo rettangolo giallo più stretto lascia un bordo scuro. Due rettangoli scuri formano il punto esclamativo. Con `height = 48` la punta è alla riga 128, il fondo arriva alla 157 e restano 18 righe libere prima del terreno. La quota arriva da `game.c`, così il movimento disegnato e quello usato per le collisioni sono sincronizzati.
 
 ### Come si aggiorna lo schermo senza due fotogrammi in RAM
 
-[scenery](Dino/Source/display.c#L114) usa la distanza per spostare nuvole e sassolini alla stessa velocità degli ostacoli. Quando una nuvola esce a sinistra ne entra un'altra da destra. La linea tratteggiata del terreno rimane fissa. Il fondale è privo di parallasse.
+[scenery](Dino/Source/display.c#L119) usa la distanza per spostare nuvole e sassolini alla stessa velocità degli ostacoli. Quando una nuvola esce a sinistra ne entra un'altra da destra. La linea tratteggiata del terreno rimane fissa. Il fondale è privo di parallasse.
 
-[draw_screen](Dino/Source/display.c#L179) conserva `static Game last`, la copia dello stato usato nell'ultimo disegno. Supponi che il logo si sia spostato da x = 140 a x = 136.
+[draw_screen](Dino/Source/display.c#L186) conserva `static Game last`, la copia dello stato usato nell'ultimo disegno. Supponi che il logo si sia spostato da x = 140 a x = 136.
 
 1. `scenery(&last, 1)` ridisegna sul vecchio stato i soli elementi mobili con il colore crema. Il logo in x = 140 sparisce.
 2. `scenery(&game, 0)` disegna prima le nuvole, poi gli ostacoli e infine la mascotte. Il logo riappare in x = 136. Se una parte della nuvola era coperta, viene ricostruita.
@@ -519,7 +522,7 @@ Per isolare il timeout mentre studi, **solo in una sessione di simulazione**, pu
 
 | Verifica | Esito disponibile |
 |---|---|
-| Compilazione per Cortex-M3 | `main.c`, `game.c` e `display.c` compilati con Clang con e senza `SIMULATOR`. Il log Keil SW_DEBUG locale con 0 errori e 0 avvisi appartiene alla versione precedente. Claude Run richiede un nuovo Rebuild in Keil. |
+| Compilazione per Cortex-M3 | Tutti i 16 sorgenti C di Dino compilati con Clang in modalità C90 con e senza `SIMULATOR`. Resta da verificare la build completa in Keil, compresi startup e collegamento. |
 | Disegno su Linux | Controllati i limiti dello schermo, il cambiamento di occhi e zampe, il passaggio da Stats e la corrispondenza tra disegno incrementale e ridisegno completo. |
 | Regole di gioco su Linux | Test superati per pausa, statistiche, bonus, punteggio, reset, velocità, tre partite simulate di 120 s e 49.152 combinazioni di salto. |
 | Registri simulati su Linux | Test superati su tre pulsanti, cinque direzioni, pressioni mantenute, coda e sette effetti sonori. |
@@ -534,6 +537,7 @@ make -C tests
 
 `make` legge le istruzioni nel [Makefile](tests/Makefile). `-C` gli dice di cambiare cartella prima di cercare il file. `tests` è il percorso della cartella da usare, così funzionano i riferimenti relativi a `../Dino/Source`.
 
+- Prima dei test, `gcc -std=gnu90 -fsyntax-only` controlla la sintassi di `game.c` e `display.c`. `-std=gnu90` seleziona C90 con le estensioni GNU usate dagli header di prova. `-fsyntax-only` verifica il codice senza generare file oggetto. Questo controllo intercetta anche gli indici dichiarati nei `for`.
 - `mktemp -d` crea una directory temporanea nuova. `-d` indica che si vuole una directory. Vi finiscono i tre eseguibili.
 - `gcc` compila e collega i sorgenti. `-std=c11` seleziona C11, `-O2` abilita le ottimizzazioni, `-Wall` e `-Wextra` abilitano gruppi di avvisi e `-Werror` li tratta come errori. `-fsanitize=undefined,bounds` aggiunge controlli a runtime su comportamenti indefiniti e indici fuori dai limiti. Ogni `-I` indica una cartella di header. `-o` specifica il percorso dell'eseguibile.
 - [game_test.c](tests/game_test.c) costruisce ingressi in memoria. 4096 valori ADC × 3 tipi di ostacolo × 4 numeri di pressioni = 49.152 casi. Chiama `SVC_Handler()` come funzione C, quindi verifica l'aggiornamento del record e il reset. La vera transizione di modalità va osservata sul Cortex-M3.

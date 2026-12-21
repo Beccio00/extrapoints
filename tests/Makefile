@@ -7,6 +7,7 @@ DISPLAY = display_test.c mock/lcd.c $(SRC)/display.c $(SRC)/game.c $(SRC)/GLCD/A
 
 .PHONY: test previews
 test:
+	gcc -std=gnu90 -fsyntax-only -Imock -I$(SRC) $(SRC)/game.c $(SRC)/display.c
 	gcc $(CFLAGS) game_test.c $(SRC)/game.c -o $(TMP)/game
 	$(TMP)/game
 	gcc $(CFLAGS) -Imock -I$(SRC)/RIT -I$(SRC)/adc -I$(SRC)/button_EXINT -I$(SRC)/timer \
